@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Bab 4: Keberagaman Sosial Budaya</title>
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --primary-text: #2c3e50;
+            --option-bg: #34495e; /* Warna latar tombol berbeda dengan font */
+            --option-font: #ecf0f1; /* Warna font kontras */
+            --correct-color: #27ae60;
+            --wrong-color: #e74c3c;
+            --accent-color: #3498db;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--primary-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #quiz-card {
+            background: var(--container-bg);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+
+        #timer {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--wrong-color);
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .options-grid {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option-btn {
+            background-color: var(--option-bg);
+            color: var(--option-font);
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            filter: brightness(1.2);
+        }
+
+        .correct { background-color: var(--correct-color) !important; color: white; }
+        .wrong { background-color: var(--wrong-color) !important; color: white; }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #review-list {
+            text-align: left;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+        .review-item { margin-bottom: 10px; padding: 5px; border-bottom: 1px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-card">
+    <h1 id="quiz-title">Bab 4 213-216</h1>
+
+    <div id="start-screen">
+        <p>Selamat datang di kuis keberagaman budaya Indonesia!</p>
+        <input type="text" id="player-name" placeholder="Masukkan nama Anda..." required>
+        <br>
+        <button class="start-btn" onclick="startQuiz()">Mulai Kuis</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div id="timer">30</div>
+        <div id="progress">Soal 1 / 20</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="options-grid" id="options"></div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h2>Hasil Akhir: <span id="res-name"></span></h2>
+        <h1 id="score-display">0</h1>
+        <div id="review-list"></div>
+        <br>
+        <button class="start-btn" onclick="location.reload()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Kebudayaan berasal dari bahasa Sanskerta 'buddayah' yang merupakan bentuk jamak dari kata buddhi, artinya...", a: "Budi atau akal", o: ["Budi atau akal", "Seni dan budaya", "Kebiasaan lama", "Tradisi leluhur"] },
+        { q: "Siapa tokoh yang menyatakan kebudayaan adalah keseluruhan kompleks yang berisi pengetahuan, kepercayaan, dan seni?", a: "Edward B. Taylor", o: ["Edward B. Taylor", "Koentjaraningrat", "Clyde Kluckhohn", "Ralph Linton"] },
+        { q: "Menurut Koentjaraningrat, kebudayaan adalah sistem gagasan, tindakan, dan hasil karya yang diperoleh dengan cara...", a: "Belajar", o: ["Belajar", "Bawaan lahir", "Isolasi", "Etnosentrisme"] },
+        { q: "Pemisahan kelompok masyarakat oleh penghalang bentang alam seperti gunung dan laut disebut...", a: "Isolasi geografis", o: ["Isolasi geografis", "Letak geografis", "Iklim", "Multikultural"] },
+        { q: "Sikap meremehkan kebudayaan lain karena terlalu membanggakan budaya sendiri disebut...", a: "Etnosentrisme", o: ["Etnosentrisme", "Akulturasi", "Multikultural", "Tipologi"] },
+        { q: "Iklim merupakan keadaan rata-rata cuaca dalam kurun waktu...", a: "25-30 tahun", o: ["25-30 tahun", "10-15 tahun", "50 tahun", "1-5 tahun"] },
+        { q: "Tokoh yang berpendapat bahwa iklim sangat menentukan perkembangan kebudayaan manusia adalah...", a: "Elsworth Huntington", o: ["Elsworth Huntington", "Koentjaraningrat", "Edward B. Taylor", "Clyde Kluckhohn"] },
+        { q: "Pedagang Hindu-Buddha dari India dan Tiongkok mulai datang ke Indonesia sejak tahun...", a: "400 SM", o: ["400 SM", "1300 M", "1600 M", "100 SM"] },
+        { q: "Pengaruh Islam dibawa masuk ke Indonesia oleh pedagang dari Gujarat pada abad ke-...", a: "13", o: ["13", "7", "16", "4"] },
+        { q: "Pengaruh Eropa (Spanyol, Portugis, Belanda) mulai masuk ke Indonesia pada abad ke-...", a: "16", o: ["16", "13", "4", "19"] },
+        { q: "Proses sosial saat kebudayaan tertentu dihadapkan pada budaya asing tanpa menghilangkan kepribadian asli disebut...", a: "Akulturasi", o: ["Akulturasi", "Etnosentrisme", "Asimilasi", "Isolasi"] },
+        { q: "Candi Borobudur merupakan contoh akulturasi antara kebudayaan Indonesia dengan...", a: "India", o: ["India", "Tiongkok", "Eropa", "Arab"] },
+        { q: "Musik keroncong merupakan hasil perpaduan musik Indonesia dengan musik...", a: "Portugis", o: ["Portugis", "Spanyol", "Inggris", "Belanda"] },
+        { q: "Menurut Sensus Penduduk 2010, terdapat lebih dari ... suku bangsa di Indonesia.", a: "1.300", o: ["1.300", "1.100", "500", "2.000"] },
+        { q: "Siapa tokoh yang merumuskan tujuh unsur kebudayaan universal?", a: "Clyde Kluckhohn", o: ["Clyde Kluckhohn", "Ralph Linton", "Edward B. Taylor", "Koentjaraningrat"] },
+        { q: "Mana yang BUKAN merupakan bagian dari 7 unsur kebudayaan universal?", a: "Isolasi geografis", o: ["Isolasi geografis", "Sistem religi", "Kesenian", "Bahasa"] },
+        { q: "Ralph Linton menyebut pecahan kecil unsur kebudayaan berdasarkan kegiatannya sebagai...", a: "Cultural activity", o: ["Cultural activity", "Kebudayaan lokal", "Tipologi bahasa", "Sistem pengetahuan"] },
+        { q: "Terdapat lebih dari ... jenis bahasa daerah di Indonesia.", a: "1.100", o: ["1.100", "1.300", "660", "440"] },
+        { q: "Sekitar 66% bahasa daerah di Indonesia termasuk dalam rumpun bahasa...", a: "Austronesia", o: ["Austronesia", "Papua", "Melayu", "Sanskerta"] },
+        { q: "Rumpun bahasa Papua mencakup sekitar ... dari total bahasa daerah di Indonesia.", a: "44%", o: ["44%", "66%", "13%", "10%"] }
+    ];
+
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 30;
+    let logs = [];
+
+    function shuffle(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startQuiz() {
+        const name = document.getElementById('player-name').value;
+        if (!name) return alert("Masukkan nama!");
+        
+        document.getElementById('res-name').innerText = name;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        
+        currentQuestions = shuffle([...questions]);
+        showQuestion();
+    }
+
+    function showQuestion() {
+        if (currentIdx >= 20) return showResult();
+        
+        resetTimer();
+        const qData = currentQuestions[currentIdx];
+        document.getElementById('progress').innerText = `Soal ${currentIdx + 1} / 20`;
+        document.getElementById('q-text').innerText = qData.q;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = "";
+        
+        const shuffledOptions = shuffle([...qData.o]);
+        shuffledOptions.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.innerText = opt;
+            btn.className = "option-btn";
+            btn.onclick = () => checkAnswer(opt, qData.a, btn);
+            optionsDiv.appendChild(btn);
+        });
+
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                checkAnswer(null, qData.a, null);
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        clearInterval(timer);
+        timeLeft = 30;
+        document.getElementById('timer').innerText = timeLeft;
+    }
+
+    function checkAnswer(selected, correct, btn) {
+        clearInterval(timer);
+        const btns = document.querySelectorAll('.option-btn');
+        btns.forEach(b => b.disabled = true);
+
+        if (selected === correct) {
+            score++;
+            btn.classList.add('correct');
+        } else {
+            if (btn) btn.classList.add('wrong');
+            btns.forEach(b => {
+                if (b.innerText === correct) b.classList.add('correct');
+            });
+        }
+
+        logs.push({ q: currentQuestions[currentIdx].q, s: selected || "Waktu Habis", c: correct });
+
+        setTimeout(() => {
+            currentIdx++;
+            showQuestion();
+        }, 2000);
+    }
+
+    function showResult() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+        
+        const finalScore = (score / 20) * 100;
+        document.getElementById('score-display').innerText = `Skor: ${finalScore}`;
+
+        const reviewList = document.getElementById('review-list');
+        reviewList.innerHTML = "<h3>Review Jawaban:</h3>";
+        logs.forEach((log, i) => {
+            const isCorrect = log.s === log.c;
+            reviewList.innerHTML += `
+                <div class="review-item">
+                    <strong>${i+1}. ${log.q}</strong><br>
+                    Jawaban Anda: <span style="color:${isCorrect ? 'green' : 'red'}">${log.s}</span><br>
+                    Kunci: <span style="color:green">${log.c}</span>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
